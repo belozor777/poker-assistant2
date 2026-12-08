@@ -63,6 +63,7 @@ class StudyActivity:Activity(){
   fun render(){
    val current=++generation
    pending?.cancel(true)
+   val cognitive=CognitivePrompt.forContext(this)
    val a=round.hero;val b=round.board;val p=round.pot;val c=round.call;val stage=round.streetName
    street.text=stage;hero.text=pretty(a);board.text=pretty(b).ifEmpty{"Карты еще не открыты"}
    bank.text="Банк: "+p.toInt()+" · колл: "+c.toInt()
@@ -76,7 +77,7 @@ class StudyActivity:Activity(){
      val comparison=StrategyModel.compare(e.share,c/p,.5,.25)
      val best=comparison.exact.indices.maxByOrNull{comparison.exact[it]}?:0
      val example="\nУчебный вариант: "+listOf("Fold","Call","Raise")[best]+"\nРейз: +0,5 банка; шанс фолда: 25% (условно)."
-     val result=stage+" · "+category+"\n"+("Equity %.1f%%\nВыигрыш %.1f%% · ничья %.1f%%\nПроигрыш %.1f%%\nPot odds %.1f%%\nEV колла %.2f фишек".format(e.share*100,100.0*e.wins/e.trials,100.0*e.ties/e.trials,100.0*e.losses/e.trials,StudyMath.potOdds(p,c)*100,StudyMath.callEv(e.share,p,c)))+example
+     val result=stage+" · "+category+"\n"+("Equity %.1f%%\nВыигрыш %.1f%% · ничья %.1f%%\nПроигрыш %.1f%%\nPot odds %.1f%%\nEV колла %.2f фишек".format(e.share*100,100.0*e.wins/e.trials,100.0*e.ties/e.trials,100.0*e.losses/e.trials,StudyMath.potOdds(p,c)*100,StudyMath.callEv(e.share,p,c)))+example+"\n\n"+cognitive
      runOnUiThread{if(current==generation&&!isDestroyed)info.text=result}
     }catch(e:Exception){runOnUiThread{if(current==generation&&!isDestroyed)info.text="Не удалось рассчитать"}}
    }

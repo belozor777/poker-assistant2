@@ -2,7 +2,7 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
  namespace 'com.pokerassistant.study'
  compileSdk 35
- defaultConfig { applicationId 'com.pokerassistant.study'; minSdk 26; targetSdk 34; versionCode 25; versionName '1.13-rc1' }
+ defaultConfig { applicationId 'com.pokerassistant.study'; minSdk 26; targetSdk 34; versionCode 26; versionName '1.14-rc1' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = '17' }
  signingConfigs {

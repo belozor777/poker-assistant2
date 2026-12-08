@@ -11,3 +11,5 @@
 - 1.12 RC1 adds conservative recognition diagnostics and multiway educational equity, synthetic tests; Android CI and device acceptance pending.
 
 - 1.12 RC1 CI succeeded (47995850663). 1.13 RC1 adds opt-in adaptive decision education and confidence feedback, tests pending.
+
+- 1.14 RC1 adds Kuhn CFR, cognitive reminders, candidate neural quiz scheduler with chronological validation; not full Hold'em GTO. CI pending.

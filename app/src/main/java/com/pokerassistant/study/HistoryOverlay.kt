@@ -48,7 +48,7 @@ class HistoryOverlay:Service(){
    if(!expanded){toggle.text=if(training)"PA •" else "PA";return}
    if(training){
     val age=android.os.SystemClock.elapsedRealtime()-ScreenScanState.updatedAt
-    info.text=when{ScreenScanState.pause->"Учебный режим · пауза";ScreenScanState.updatedAt>0L&&age<=3500->ScreenScanState.live;ScreenScanState.updatedAt==0L->ScreenScanState.live;else->"Нет свежих кадров"}
+    info.text=when{ScreenScanState.pause->"Учебный режим · пауза";ScreenScanState.updatedAt>0L&&age<=3500->ScreenScanState.live+"\n\n"+CognitivePrompt.forContext(this@HistoryOverlay);ScreenScanState.updatedAt==0L->ScreenScanState.live;else->"Нет свежих кадров"}
     return
    }
    val db=ArchiveDb(this)

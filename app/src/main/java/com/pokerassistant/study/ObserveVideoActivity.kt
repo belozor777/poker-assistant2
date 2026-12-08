@@ -123,7 +123,7 @@ class ObserveVideoActivity:Activity(){
     if(hand==lastHand&&lastResult.isNotEmpty()){lastGood=pos;info.text=lastResult;busy=false;return@post}
     lastGood=-1;lastResult="";info.text="Расчет…"
     worker.execute{
-     val result=try{LiveStudyEngine.describe(hand)}catch(_:Exception){"Не удалось рассчитать"}
+     val result=try{LiveStudyEngine.describe(hand)+"\n\n"+CognitivePrompt.forContext(this@ObserveVideoActivity)}catch(_:Exception){"Не удалось рассчитать"}
      handler.post{
       busy=false
       if(!isDestroyed&&token==epoch&&foreground&&video.isPlaying&&abs(video.currentPosition-pos)<=3500){
