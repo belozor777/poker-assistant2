@@ -62,7 +62,7 @@ class ArchiveActivity: Activity() {
         val position=Spinner(this).apply { adapter=ArrayAdapter(this@ArchiveActivity,android.R.layout.simple_spinner_dropdown_item,positions) }
         val result=Spinner(this).apply { adapter=ArrayAdapter(this@ArchiveActivity,android.R.layout.simple_spinner_dropdown_item,resultNames) }
         val net=field("Итог в фишках (необязательно)")
-        val notes=EditText(this).apply { hint="Действия, ставки, заметки";minLines=2 }
+        val notes=EditText(this).apply { hint="Действия, ставки, заметки";minLines=2;setText(intent.getStringExtra("recognizedText") ?: "") }
         root.addView(cards);root.addView(board);root.addView(position);root.addView(result);root.addView(net);root.addView(notes)
         root.addView(button("Сохранить завершенную раздачу"){
             try {

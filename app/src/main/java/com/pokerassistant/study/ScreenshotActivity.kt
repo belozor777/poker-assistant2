@@ -1,0 +1,45 @@
+package com.pokerassistant.study
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.widget.*
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+
+class ScreenshotActivity:Activity(){
+    private val recognizer by lazy{TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)}
+    private var started=false
+    private var generation=0
+    private lateinit var status:TextView
+    private lateinit var output:EditText
+    override fun onCreate(state:Bundle?){
+        super.onCreate(state)
+        val root=column()
+        root.addView(txt("Разбор скриншота",26f,Palette.green,true))
+        root.addView(txt("Только завершенные раздачи. OCR читает текст; карты и ставки необходимо сверить вручную.",15f,Palette.muted))
+        root.addView(tile("Выбрать изображение","Из галереи или файлов"){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),20)})
+        status=txt("Изображение не выбрано");root.addView(status)
+        output=EditText(this).apply{hint="Распознанный текст";minLines=5;setText(state?.getString("ocr") ?: "")};root.addView(output)
+        root.addView(tile("Перенести в архив","Проверьте текст, карты и результат перед сохранением"){startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)))})
+        setContentView(ScrollView(this).apply{addView(root)})
+    }
+    override fun onSaveInstanceState(out:Bundle){out.putString("ocr",output.text.toString().take(12000));super.onSaveInstanceState(out)}
+    @Deprecated("Activity result API")
+    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
+        super.onActivityResult(requestCode,resultCode,data)
+        val uri=data?.data ?: return
+        if(requestCode!=20||resultCode!=RESULT_OK)return
+        val current=++generation
+        status.text="Распознавание…";output.setText("")
+        try{
+            val image=InputImage.fromFilePath(this,uri)
+            started=true
+            recognizer.process(image).addOnSuccessListener(this){ result ->
+                if(current==generation){output.setText(result.text.take(12000));status.text=if(result.text.isBlank())"Текст не найден" else "Текст получен. Проверьте его вручную."}
+            }.addOnFailureListener(this){if(current==generation)status.text="Ошибка распознавания. Выберите другое изображение."}
+        }catch(e:Exception){status.text="Не удалось открыть изображение"}
+    }
+    override fun onDestroy(){if(started)recognizer.close();super.onDestroy()}
+}

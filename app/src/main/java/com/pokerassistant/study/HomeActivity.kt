@@ -1,0 +1,45 @@
+package com.pokerassistant.study
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.View
+import android.widget.*
+
+internal object Palette {
+    val bg=Color.rgb(15,23,39)
+    val panel=Color.rgb(30,43,62)
+    val green=Color.rgb(116,227,173)
+    val white=Color.rgb(238,243,250)
+    val muted=Color.rgb(171,190,209)
+}
+internal fun Activity.dp(v:Int)=(v*resources.displayMetrics.density+0.5f).toInt()
+internal fun Activity.column()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(24));setBackgroundColor(Palette.bg)}
+internal fun Activity.txt(s:String,size:Float=16f,color:Int=Palette.white,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(color);if(bold)setTypeface(typeface,Typeface.BOLD);setPadding(0,dp(4),0,dp(4))}
+internal fun Activity.tile(title:String,desc:String,action:()->Unit):LinearLayout=LinearLayout(this).apply{
+    orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(14),dp(16),dp(14))
+    background=GradientDrawable().apply{setColor(Palette.panel);cornerRadius=dp(16).toFloat()}
+    addView(txt(title,19f,Palette.green,true));addView(txt(desc,14f,Palette.muted))
+    layoutParams=LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(12)}
+    isClickable=true;isFocusable=true;contentDescription="$title. $desc";setOnClickListener{action()}
+}
+class HomeActivity:Activity(){
+    private lateinit var count:TextView
+    override fun onCreate(state:Bundle?){
+        super.onCreate(state)
+        val root=column()
+        root.addView(txt("♠  Poker Assistant",28f,Palette.green,true))
+        root.addView(txt("Персональная студия покера · 0.3",15f,Palette.muted))
+        count=txt("",18f,Palette.white,true);root.addView(count)
+        root.addView(tile("Разобрать скриншот","Выберите изображение завершенной раздачи. Распознавание текста на устройстве."){startActivity(Intent(this,ScreenshotActivity::class.java))})
+        root.addView(tile("Мои раздачи","История, импорт, экспорт и ручная корректировка"){startActivity(Intent(this,ArchiveActivity::class.java))})
+        root.addView(tile("Мой профиль","Статистика по позициям, размер выборки и темы повторения"){startActivity(Intent(this,ProfileActivity::class.java))})
+        root.addView(tile("Компактный просмотр","Маленькое окно с сохраненной раздачей, режим PiP"){startActivity(Intent(this,ReviewActivity::class.java))})
+        root.addView(txt("Работает с завершенными раздачами. Личные данные хранятся на устройстве.",13f,Palette.muted))
+        setContentView(ScrollView(this).apply{addView(root)})
+    }
+    override fun onResume(){super.onResume();val db=ArchiveDb(this);try{count.text="В архиве: ${db.all().size} раздач"}finally{db.close()}}
+}

@@ -1,5 +1,4 @@
 # Progress
-- Prior JavaScript core and profile tests passed in run 47981902783. APK build failed because sdkmanager was not on PATH.
-- v0.2: added native Kotlin Activity with SQLite archive, JSON import/export, descriptive position statistics, deletion and access to legacy archive for manual export/import. Kept old JavaScript tests and WebView for compatibility. Uses native Android widgets, not Compose yet.
-- CI now explicitly installs required SDK packages through setup-android (no obsolete tools package).
-- New Kotlin compilation, persistence and device tests pending. No live advice overlay. Screenshot recognition, adaptive coaching, automatic migration, encrypted backups and Compose UI pending.
+- v0.2 native Kotlin/SQLite/PiP APK build succeeded, run 47982810482; user reported successful launch.
+- v0.3 introduces a native dashboard, separated archive and personal profile, bundled ML Kit Latin OCR for user-selected completed-hand screenshots and manual text transfer to archive. OCR is not a card detector or a full hand parser. No live-game advice or screen capture.
+- Existing database and application ID retained. New build and physical device tests pending. Dedicated edge overlay, full screenshot parsing, adaptive exercises, model integration and encrypted backup are not implemented.
