@@ -37,7 +37,9 @@ class ScreenScanService:Service(){
  private var analysis:java.util.concurrent.Future<*>?=null
  private var activeHand:LiveTable.Hand?=null
  private var epoch=0
- private fun clearLive(){epoch++;analysis?.cancel(true);activeHand=null;stability.accept(null);ScreenScanState.live="Ожидание подтвержденных карт";ScreenScanState.updatedAt=0L}
+ private var captureEpoch=0
+ private var lastFrameAt=0L
+ private fun clearLive(){captureEpoch++;epoch++;lastFrameAt=0L;analysis?.cancel(true);activeHand=null;stability.accept(null);ScreenScanState.live="Ожидание подтвержденных карт";ScreenScanState.updatedAt=0L}
  private var ended=false
  private var visible=true
  private var density=160
@@ -105,6 +107,8 @@ class ScreenScanService:Service(){
       val bitmap=try{padded.copyPixelsFromBuffer(plane.buffer);Bitmap.createBitmap(padded,0,0,image.width,image.height)}catch(e:Exception){padded.recycle();throw e}
       if(bitmap!==padded)padded.recycle()
       busy=true
+      val frameEpoch=captureEpoch
+      val capturedAt=SystemClock.elapsedRealtime()
       val engine=recognizer
       if(engine==null){bitmap.recycle();busy=false}else{
        try{engine.process(InputImage.fromBitmap(bitmap,0)).addOnCompleteListener{task->
@@ -112,13 +116,14 @@ class ScreenScanService:Service(){
          if(!ended&&task.isSuccessful){
           ScreenScanState.frames++
           val cards=OcrTokens.cards(task.result.text)
-          if(training&&!ScreenScanState.pause&&visible){
+          if(training&&frameEpoch==captureEpoch&&!ScreenScanState.pause&&visible&&SystemClock.elapsedRealtime()-capturedAt<=3500){
+           lastFrameAt=capturedAt
            val lines=task.result.textBlocks.flatMap{it.lines}.mapNotNull{line->line.boundingBox?.let{b->LiveTable.Line(line.text,b.exactCenterX().toDouble()/bitmap.width,b.exactCenterY().toDouble()/bitmap.height)}}
            val hand=stability.accept(LiveTable.parse(lines))
            if(hand==null){epoch++;analysis?.cancel(true);activeHand=null;ScreenScanState.updatedAt=0L;ScreenScanState.live="Ожидание двух совпадающих кадров"}
            else if(hand!=activeHand){epoch++;analysis?.cancel(true);activeHand=hand;ScreenScanState.updatedAt=0L;ScreenScanState.live="Расчет…";val token=epoch
-            analysis=worker.submit{try{val result=LiveStudyEngine.describe(hand);handler.post{if(!ended&&token==epoch&&visible&&!ScreenScanState.pause){ScreenScanState.live=result;ScreenScanState.updatedAt=SystemClock.elapsedRealtime()}}}catch(_:Exception){}}
-           }else if(ScreenScanState.updatedAt>0L)ScreenScanState.updatedAt=SystemClock.elapsedRealtime()
+            analysis=worker.submit{try{val result=LiveStudyEngine.describe(hand);handler.post{if(!ended&&token==epoch&&visible&&!ScreenScanState.pause){if(SystemClock.elapsedRealtime()-lastFrameAt<=3500){ScreenScanState.live=result;ScreenScanState.updatedAt=lastFrameAt}else{clearLive()}}}}catch(_:Exception){}}
+           }else if(ScreenScanState.updatedAt>0L)ScreenScanState.updatedAt=capturedAt
           }
           if(cards!=last){
            val seconds=(SystemClock.elapsedRealtime()-startedAt)/1000
@@ -126,9 +131,9 @@ class ScreenScanService:Service(){
            events.add("%02d:%02d — %s".format(seconds/60,seconds%60,cards.joinToString(" ").ifEmpty{"нет кандидатов"}))
            last=cards
           }
-         }
+         }else if(!ended&&training){clearLive()}
         }finally{bitmap.recycle();busy=false}
-       }}catch(e:Exception){bitmap.recycle();busy=false}
+       }}catch(e:Exception){bitmap.recycle();busy=false;clearLive()}
       }
      }
     }

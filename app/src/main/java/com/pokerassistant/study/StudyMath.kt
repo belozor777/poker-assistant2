@@ -54,6 +54,18 @@ object StudyMath {
   }
   return Equity(wins,ties,losses)
  }
+ fun exactRiver(hero:List<String>,board:List<String>):Equity{
+  val known=hero+board
+  require(hero.size==2&&board.size==5&&known.distinct().size==7&&known.all{it in deck})
+  val remaining=deck.filter{it !in known};val a=rank(known)
+  var wins=0;var ties=0;var losses=0
+  for(i in 0 until remaining.size-1)for(j in i+1 until remaining.size){
+   if(Thread.currentThread().isInterrupted)throw java.util.concurrent.CancellationException()
+   val b=rank(board+listOf(remaining[i],remaining[j]))
+   if(a>b)wins++ else if(a==b)ties++ else losses++
+  }
+  return Equity(wins,ties,losses)
+ }
  fun potOdds(pot:Double,call:Double):Double{
   require(pot.isFinite()&&call.isFinite()&&pot>=0&&call>=0&&pot+call>0&& (pot+call).isFinite())
   return call/(pot+call)

@@ -116,18 +116,19 @@ class ObserveVideoActivity:Activity(){
    }catch(_:Exception){}
    val candidate=parsed
    handler.post{
-    if(isDestroyed||token!=epoch||!foreground||!video.isPlaying||abs(video.currentPosition-pos)>3500){busy=false;return@post}
+    if(isDestroyed||token!=epoch||!foreground||!video.isPlaying){busy=false;return@post}
+    if(abs(video.currentPosition-pos)>3500){busy=false;invalidate("Кадр устарел");return@post}
     val hand=stability.accept(candidate)
     if(hand==null){lastHand=null;lastGood=-1;lastResult="";info.text="Ожидание двух совпадающих кадров";busy=false;return@post}
     if(hand==lastHand&&lastResult.isNotEmpty()){lastGood=pos;info.text=lastResult;busy=false;return@post}
-    info.text="Расчет…"
+    lastGood=-1;lastResult="";info.text="Расчет…"
     worker.execute{
      val result=try{LiveStudyEngine.describe(hand)}catch(_:Exception){"Не удалось рассчитать"}
      handler.post{
       busy=false
       if(!isDestroyed&&token==epoch&&foreground&&video.isPlaying&&abs(video.currentPosition-pos)<=3500){
        lastHand=hand;lastGood=pos;lastResult=result;info.text=result
-      }
+      }else if(!isDestroyed&&token==epoch&&foreground){invalidate("Расчет устарел")}
      }
     }
    }

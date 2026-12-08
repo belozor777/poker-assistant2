@@ -27,7 +27,7 @@ class ScreenScanActivity:Activity(){
   permission=Button(this).apply{text="Разрешить окно PA поверх приложений";setOnClickListener{startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+packageName)))}};root.addView(permission)
   root.addView(Button(this).apply{text="Начать захват";setOnClickListener{
    if(ScreenScanState.running){Toast.makeText(this@ScreenScanActivity,"Сессия уже идет",Toast.LENGTH_SHORT).show()}
-   else if(allowed.isChecked&&!android.provider.Settings.canDrawOverlays(this)){info.text="Сначала разрешите окно PA поверх приложений"}
+   else if(allowed.isChecked&&!android.provider.Settings.canDrawOverlays(this@ScreenScanActivity)){info.text="Сначала разрешите окно PA поверх приложений"}
    else startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(),51)
   }})
   root.addView(Button(this).apply{text="Остановить и посмотреть отчет";setOnClickListener{stopService(Intent(this@ScreenScanActivity,ScreenScanService::class.java))}})

@@ -44,11 +44,11 @@ class HistoryOverlay:Service(){
   fun update(){
    val training=ScreenScanState.running&&ScreenScanState.training
    if(training&&!wasTraining){wasTraining=true;if(!expanded)toggle.performClick()}
-   if(!training){wasTraining=false;dismissedTraining=false}
+   if(!training)wasTraining=false
    if(!expanded){toggle.text=if(training)"PA •" else "PA";return}
    if(training){
     val age=android.os.SystemClock.elapsedRealtime()-ScreenScanState.updatedAt
-    info.text=if(ScreenScanState.updatedAt>0L&&age<=3500&&!ScreenScanState.pause)ScreenScanState.live else "Учебный режим\n"+(if(ScreenScanState.updatedAt==0L)ScreenScanState.live else "Нет свежих кадров")
+    info.text=when{ScreenScanState.pause->"Учебный режим · пауза";ScreenScanState.updatedAt>0L&&age<=3500->ScreenScanState.live;ScreenScanState.updatedAt==0L->ScreenScanState.live;else->"Нет свежих кадров"}
     return
    }
    val db=ArchiveDb(this)
