@@ -9,3 +9,5 @@
 
 - 1.11 RC1 failed compilation; RC2 corrects reported errors, adds freshness guards and exact heads-up river.
 - 1.12 RC1 adds conservative recognition diagnostics and multiway educational equity, synthetic tests; Android CI and device acceptance pending.
+
+- 1.12 RC1 CI succeeded (47995850663). 1.13 RC1 adds opt-in adaptive decision education and confidence feedback, tests pending.
