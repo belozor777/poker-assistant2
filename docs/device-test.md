@@ -1,0 +1,2 @@
+# Device acceptance checklist
+Use synthetic completed hands. Install debug APK. Save win/loss/fold, force-stop and reopen, verify history. Export JSON, import twice, confirm no duplicates. Delete a synthetic hand. Open compact review, navigate older hands, enter Android picture-in-picture, restore and dismiss. Test disabled PiP support. Verify no screen recording, overlay permission, internet permission or live-game recommendations. Manual migration from old archive: export in old screen, import into native archive. Tests pending physical device.

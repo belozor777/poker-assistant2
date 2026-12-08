@@ -14,7 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private class ArchiveDb(context: Context): SQLiteOpenHelper(context,"archive.db",null,1) {
+internal class ArchiveDb(context: Context): SQLiteOpenHelper(context,"archive.db",null,1) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE hands (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
     }
@@ -77,6 +77,9 @@ class ArchiveActivity: Activity() {
         })
         root.addView(button("Импорт JSON"){
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE),11)
+        })
+        root.addView(button("Компактный просмотр архива"){
+            startActivity(Intent(this,ReviewActivity::class.java))
         })
         root.addView(button("Старый архив / экспорт из версии 0.1"){startActivity(Intent(this,MainActivity::class.java))})
         stats=label("");root.addView(stats)
