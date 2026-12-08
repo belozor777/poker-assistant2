@@ -14,6 +14,7 @@ class ScreenshotActivity:Activity(){
     private var generation=0
     private lateinit var status:TextView
     private lateinit var output:EditText
+    private lateinit var candidates:TextView
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
         val root=column()
@@ -22,7 +23,7 @@ class ScreenshotActivity:Activity(){
         root.addView(tile("Выбрать изображение","Из галереи или файлов"){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),20)})
         status=txt("Изображение не выбрано");root.addView(status)
         output=EditText(this).apply{hint="Распознанный текст";minLines=5;setText(state?.getString("ocr") ?: "")};root.addView(output)
-        val candidates=txt("",14f,Palette.muted);root.addView(candidates)
+        candidates=txt("",14f,Palette.muted);root.addView(candidates)
         root.addView(tile("Найти обозначения карт","Только текстовые обозначения; расположение и масти нужно проверить"){candidates.text=OcrTokens.cards(output.text.toString()).joinToString("  ").ifEmpty{"Текстовые обозначения карт не найдены"}})
         root.addView(tile("Перенести в архив","Проверьте текст, карты и результат перед сохранением"){startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)))})
         setContentView(ScrollView(this).apply{addView(root)})
@@ -39,7 +40,7 @@ class ScreenshotActivity:Activity(){
             val image=InputImage.fromFilePath(this,uri)
             started=true
             recognizer.process(image).addOnSuccessListener(this){ result ->
-                if(current==generation){output.setText(result.text.take(12000));status.text=if(result.text.isBlank())"Текст не найден" else "Текст получен. Проверьте его вручную."}
+                if(current==generation){output.setText(result.text.take(12000));candidates.text=OcrTokens.cards(result.text).joinToString("  ").ifEmpty{"Карты не распознаны"};status.text=if(result.text.isBlank())"Текст не найден" else "Текст получен. Проверьте его вручную."}
             }.addOnFailureListener(this){if(current==generation)status.text="Ошибка распознавания. Выберите другое изображение."}
         }catch(e:Exception){status.text="Не удалось открыть изображение"}
     }

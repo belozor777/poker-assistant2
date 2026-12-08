@@ -1,0 +1,2 @@
+# 1.1 RC1
+Optional system overlay displays only aggregate statistics from the completed-hand archive. Enable explicitly in Android settings, return to home and tap the tile again. The PA button expands and collapses; close stops service. Android may stop background service. No screen capture or active hand recognition. OCR automatically lists textual card candidates from selected completed screenshots, without guessing position or outcome. No automated collection of active play. No LLM. Device and platform-policy tests outstanding.

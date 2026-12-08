@@ -9,7 +9,7 @@ class ProfileActivity:Activity(){
         val root=column()
         root.addView(txt("Мой профиль",26f,Palette.green,true))
         val db=ArchiveDb(this);val hands=try{db.all()}finally{db.close()}
-        root.addView(txt("Всего раздач: ${hands.size}",20f,Palette.white,true))
+        root.addView(txt(HistoryMetrics.describe(hands),20f,Palette.white,true))
         root.addView(txt("Статистика описывает сохраненные руки, а не качество решений. Неизвестные результаты не считаются нулевыми.",14f,Palette.muted))
         if(hands.isEmpty())root.addView(txt("Добавьте завершенные раздачи, включая фолды."))
         hands.groupBy{it.optString("position","Неизвестно")}.toList().sortedByDescending{it.second.size}.forEach{(position,group)->
