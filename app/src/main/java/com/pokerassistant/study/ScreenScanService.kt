@@ -20,6 +20,9 @@ internal object ScreenScanState {
  var frames=0
  var status="Захват не запущен"
  var report=""
+ var training=false
+ var live=""
+ var updatedAt=0L
 }
 class ScreenScanService:Service(){
  private val handler=Handler(Looper.getMainLooper())
@@ -28,6 +31,13 @@ class ScreenScanService:Service(){
  private var reader:ImageReader?=null
  private var recognizer:com.google.mlkit.vision.text.TextRecognizer?=null
  private var busy=false
+ private var training=false
+ private val stability=LiveTable.Stability()
+ private val worker=java.util.concurrent.Executors.newSingleThreadExecutor()
+ private var analysis:java.util.concurrent.Future<*>?=null
+ private var activeHand:LiveTable.Hand?=null
+ private var epoch=0
+ private fun clearLive(){epoch++;analysis?.cancel(true);activeHand=null;stability.accept(null);ScreenScanState.live="Ожидание подтвержденных карт";ScreenScanState.updatedAt=0L}
  private var ended=false
  private var visible=true
  private var density=160
@@ -36,9 +46,9 @@ class ScreenScanService:Service(){
  private val events=mutableListOf<String>()
  private val callback=object:MediaProjection.Callback(){
   override fun onStop(){stopSelf()}
-  override fun onCapturedContentVisibilityChanged(isVisible:Boolean){visible=isVisible}
+  override fun onCapturedContentVisibilityChanged(isVisible:Boolean){visible=isVisible;if(!isVisible)clearLive()}
   override fun onCapturedContentResize(width:Int,height:Int){
-   if(!ended&&display!=null)try{resize(width,height)}catch(e:Exception){ScreenScanState.status="Ошибка изменения размера";stopSelf()}
+   if(!ended&&display!=null)try{clearLive();resize(width,height)}catch(e:Exception){ScreenScanState.status="Ошибка изменения размера";stopSelf()}
   }
  }
  override fun onBind(intent:Intent?):IBinder?=null
@@ -63,6 +73,7 @@ class ScreenScanService:Service(){
    display=projection!!.createVirtualDisplay("PA OCR",size.first,size.second,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,reader!!.surface,null,handler)
    recognizer=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
    startedAt=SystemClock.elapsedRealtime()
+   training=intent.getBooleanExtra("training",false);ScreenScanState.training=training;clearLive()
    ScreenScanState.frames=0;ScreenScanState.report="";ScreenScanState.running=true;ScreenScanState.status="Захват работает"
    handler.post(tick)
   }catch(e:Exception){ScreenScanState.status="Не удалось начать захват";stopSelf()}
@@ -83,6 +94,7 @@ class ScreenScanService:Service(){
  private val tick=object:Runnable{
   override fun run(){
    if(ended)return
+   if(ScreenScanState.pause||!visible)clearLive()
    if(SystemClock.elapsedRealtime()-startedAt>=600000){stopSelf();return}
    try{
     reader?.acquireLatestImage()?.use{image->
@@ -100,6 +112,14 @@ class ScreenScanService:Service(){
          if(!ended&&task.isSuccessful){
           ScreenScanState.frames++
           val cards=OcrTokens.cards(task.result.text)
+          if(training&&!ScreenScanState.pause&&visible){
+           val lines=task.result.textBlocks.flatMap{it.lines}.mapNotNull{line->line.boundingBox?.let{b->LiveTable.Line(line.text,b.exactCenterX().toDouble()/bitmap.width,b.exactCenterY().toDouble()/bitmap.height)}}
+           val hand=stability.accept(LiveTable.parse(lines))
+           if(hand==null){epoch++;analysis?.cancel(true);activeHand=null;ScreenScanState.updatedAt=0L;ScreenScanState.live="Ожидание двух совпадающих кадров"}
+           else if(hand!=activeHand){epoch++;analysis?.cancel(true);activeHand=hand;ScreenScanState.updatedAt=0L;ScreenScanState.live="Расчет…";val token=epoch
+            analysis=worker.submit{try{val result=LiveStudyEngine.describe(hand);handler.post{if(!ended&&token==epoch&&visible&&!ScreenScanState.pause){ScreenScanState.live=result;ScreenScanState.updatedAt=SystemClock.elapsedRealtime()}}}catch(_:Exception){}}
+           }else if(ScreenScanState.updatedAt>0L)ScreenScanState.updatedAt=SystemClock.elapsedRealtime()
+          }
           if(cards!=last){
            val seconds=(SystemClock.elapsedRealtime()-startedAt)/1000
            if(events.size>=150)events.removeAt(0)
@@ -117,7 +137,7 @@ class ScreenScanService:Service(){
   }
  }
  override fun onDestroy(){
-  ended=true;handler.removeCallbacksAndMessages(null)
+  ended=true;clearLive();worker.shutdownNow();ScreenScanState.training=false;handler.removeCallbacksAndMessages(null)
   display?.release();reader?.close()
   projection?.unregisterCallback(callback);projection?.stop()
   recognizer?.close()
