@@ -17,7 +17,8 @@ class CoachActivity:Activity(){
     root.addView(txt(h.optString("cards")+" | "+h.optString("board"),20f,Palette.green,true))
     root.addView(txt(category))
     root.addView(txt("Позиция: "+h.optString("position")+" • Итог: "+h.optString("result"),14f,Palette.muted))
-    val board=h.optString("board").trim().split(Regex("\\\\s+")).filter{it.isNotBlank()}
+    val board=h.optString("board").trim().split(Regex("\\s+")).filter{it.isNotBlank()}
+    root.addView(tile("Математический разбор","Укажите исторический банк и цену колла"){startActivity(android.content.Intent(this,MathActivity::class.java).putExtra("cards",h.optString("cards")).putExtra("board",h.optString("board")))})
     ReviewGuide.lessons(h.optString("position"),h.optString("result"),board.size,h.optString("notes")).forEach{lesson->
       root.addView(txt(lesson.title,16f,Palette.green,true))
       root.addView(txt(lesson.instruction,15f))

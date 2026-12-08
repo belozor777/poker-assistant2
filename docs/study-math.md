@@ -1,0 +1,2 @@
+# 1.3 RC1
+Offline educational heads-up Hold'em Monte Carlo (1000 trials, fixed seed, uniform random opponent). Full five-card rank including tie breakers. Call EV assumes all-in or no future betting, no rake, pot includes opponent bet before hero call. Fold EV zero relative to current decision. No raise model or profit guarantee. Historical review opens with saved cards; pot and call defaults must be replaced by historical values. No live capture or live advice. Unit tests and device validation required.
