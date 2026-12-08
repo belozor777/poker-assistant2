@@ -3,3 +3,6 @@
 - 1.0-rc1 integrates dashboard, SQLite archive, local OCR and candidate card text extraction, rule-based post-game review, practice prioritized by saved category mistakes, PiP and in-app collapsible study panel, encrypted archive backup through system file picker. Existing app ID/database retained.
 - Not implemented: continuous screen capture, external live recommendations, full visual card detection, actual language model training/integration, cloud account synchronization. Backup can be saved by user to a supported cloud provider but is not automatic sync. No guarantee of profitability.
 - Release candidate only: CI and device acceptance pending. Existing plaintext JSON export remains available. Verify backups with synthetic data and keep previous backup before updating.
+
+- 1.5 RC1: CI succeeded (47990839962); replay OCR and synthetic neural laboratory.
+- 1.6 RC1: dynamic in-app current-hand metrics and street transitions; CI pending. No third-party current-hand screen analysis.

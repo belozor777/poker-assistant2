@@ -32,7 +32,7 @@ class HomeActivity:Activity(){
         super.onCreate(state)
         val root=column()
         root.addView(txt("♠  Poker Assistant",28f,Palette.green,true))
-        root.addView(txt("Персональная студия покера · 1.5 RC1",15f,Palette.muted))
+        root.addView(txt("Персональная студия покера · 1.6 RC1",15f,Palette.muted))
         count=txt("",18f,Palette.white,true);root.addView(count)
         root.addView(tile("Распознать запись сессии","Последовательный OCR кадров завершенной записи"){startActivity(Intent(this,ReplayScanActivity::class.java))})
         root.addView(tile("Нейросетевая лаборатория","Синтетические сценарии: fold, call, raise; проверка прогноза формулой"){startActivity(Intent(this,StrategyLabActivity::class.java))})
@@ -50,7 +50,7 @@ class HomeActivity:Activity(){
         })
         root.addView(tile("Отключить плавающую статистику","Закрыть системное окно"){stopService(Intent(this,HistoryOverlay::class.java))})
         root.addView(tile("Математика раздачи","Учебный расчет equity, pot odds и EV колла"){startActivity(Intent(this,MathActivity::class.java))})
-        root.addView(tile("Учебный стол","Прозрачная панель, сворачиваемая в кнопку внутри учебного экрана"){startActivity(Intent(this,StudyActivity::class.java))})
+        root.addView(tile("Учебный стол · текущая рука","Автоматический пересчет equity, pot odds и EV при открытии новых карт"){startActivity(Intent(this,StudyActivity::class.java))})
         root.addView(txt("Работает с завершенными раздачами. Личные данные хранятся на устройстве.",13f,Palette.muted))
         setContentView(ScrollView(this).apply{addView(root)})
     }

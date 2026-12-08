@@ -43,6 +43,7 @@ object StudyMath {
   val rng=Random(seed)
   var wins=0;var ties=0;var losses=0
   repeat(trials){
+   if(Thread.currentThread().isInterrupted)throw java.util.concurrent.CancellationException()
    val draw=available.toMutableList()
    val count=7-board.size
    repeat(count){i->val j=rng.nextInt(i,draw.size);val tmp=draw[i];draw[i]=draw[j];draw[j]=tmp}
