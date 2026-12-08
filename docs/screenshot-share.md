@@ -1,0 +1,2 @@
+# 1.2 RC1
+From Android screenshot preview or gallery, use Share > Poker Assistant after a hand is finished. The selected image is processed locally by OCR, candidate textual cards are displayed, and the user confirms own cards, board and result before saving. The existing overlay shows aggregate archive statistics. No continuous capture, active hand advice or automatic collection. Physical-device test required. Debug APK via CI; release signing requires owner key.

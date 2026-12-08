@@ -32,6 +32,11 @@ class ScreenshotActivity:Activity(){
           startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)).putExtra("confirmedCards",own.text.toString().trim()).putExtra("confirmedBoard",board.text.toString().trim()))
         })
         setContentView(ScrollView(this).apply{addView(root)})
+        if(state==null && intent.action==Intent.ACTION_SEND){
+            @Suppress("DEPRECATION")
+            val uri=intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
+            if(uri!=null && uri.scheme=="content")recognize(uri) else status.text="Изображение недоступно"
+        }
     }
     override fun onSaveInstanceState(out:Bundle){out.putString("ocr",output.text.toString().take(12000));super.onSaveInstanceState(out)}
     @Deprecated("Activity result API")
@@ -39,6 +44,9 @@ class ScreenshotActivity:Activity(){
         super.onActivityResult(requestCode,resultCode,data)
         val uri=data?.data ?: return
         if(requestCode!=20||resultCode!=RESULT_OK)return
+        recognize(uri)
+    }
+    private fun recognize(uri:android.net.Uri){
         val current=++generation
         status.text="Распознавание…";output.setText("")
         try{
