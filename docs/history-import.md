@@ -1,0 +1,1 @@
+1.4 RC1: explicit user-selected English PokerStars text export, preview then batch save with stable IDs. No live capture. Conservative parser skips incomplete or multiple collections; no inferred net or position. Not tested against actual club exports. Local context coach remains rule-based. No neural model.
