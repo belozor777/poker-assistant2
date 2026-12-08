@@ -45,8 +45,8 @@ class StudyActivity:Activity(){
   }
   val bubble=Button(this).apply{text="PA";contentDescription="Открыть статистику текущей учебной руки"}
   val heading=txt("Статистика текущей руки",18f,Palette.green,true);panel.addView(heading)
-  val info=txt("",15f);panel.addView(info)
-  panel.addView(txt("Один случайный соперник, 1000 симуляций. Не гарантирует выигрыш.",12f,Palette.muted))
+  val info=txt("",13f);panel.addView(ScrollView(this).apply{addView(info)},LinearLayout.LayoutParams(-1,dp(160)))
+  panel.addView(txt("Учебная модель: 1 соперник, 1000 симуляций.",12f,Palette.muted))
   panel.addView(Button(this).apply{text="Свернуть";setOnClickListener{panel.visibility=View.GONE;bubble.visibility=View.VISIBLE}})
   val slider=SeekBar(this).apply{max=30;progress=5;contentDescription="Прозрачность панели"}
   panel.addView(slider)
@@ -56,8 +56,8 @@ class StudyActivity:Activity(){
    override fun onStopTrackingTouch(bar:SeekBar?){}
   })
   panel.alpha=.95f
-  frame.addView(panel,FrameLayout.LayoutParams(dp(280),-2,Gravity.END or Gravity.BOTTOM).apply{marginEnd=dp(8);bottomMargin=dp(12)})
-  frame.addView(bubble,FrameLayout.LayoutParams(dp(60),dp(52),Gravity.END or Gravity.BOTTOM))
+  frame.addView(panel,FrameLayout.LayoutParams(dp(216),-2,Gravity.START or Gravity.TOP).apply{marginStart=dp(8);topMargin=dp(8)})
+  frame.addView(bubble,FrameLayout.LayoutParams(dp(60),dp(52),Gravity.START or Gravity.TOP))
   bubble.setOnClickListener{bubble.visibility=View.GONE;panel.visibility=View.VISIBLE}
   panel.visibility=View.GONE
   fun render(){
@@ -73,7 +73,10 @@ class StudyActivity:Activity(){
     try{
      val e=StudyMath.equity(a,b,1000,seed)
      val category=if(b.isEmpty())"Две стартовые карты" else HandCategory.names[HandCategory.rank(a+b)]
-     val result=stage+" · "+category+"\n"+("Equity %.1f%%\nВыигрыш %.1f%% · ничья %.1f%%\nПроигрыш %.1f%%\nPot odds %.1f%%\nEV колла %.2f фишек".format(e.share*100,100.0*e.wins/e.trials,100.0*e.ties/e.trials,100.0*e.losses/e.trials,StudyMath.potOdds(p,c)*100,StudyMath.callEv(e.share,p,c)))
+     val comparison=StrategyModel.compare(e.share,c/p,.5,.25)
+     val best=comparison.exact.indices.maxByOrNull{comparison.exact[it]}?:0
+     val example="\nУчебный вариант: "+listOf("Fold","Call","Raise")[best]+"\nРейз: +0,5 банка; шанс фолда: 25% (условно)."
+     val result=stage+" · "+category+"\n"+("Equity %.1f%%\nВыигрыш %.1f%% · ничья %.1f%%\nПроигрыш %.1f%%\nPot odds %.1f%%\nEV колла %.2f фишек".format(e.share*100,100.0*e.wins/e.trials,100.0*e.ties/e.trials,100.0*e.losses/e.trials,StudyMath.potOdds(p,c)*100,StudyMath.callEv(e.share,p,c)))+example
      runOnUiThread{if(current==generation&&!isDestroyed)info.text=result}
     }catch(e:Exception){runOnUiThread{if(current==generation&&!isDestroyed)info.text="Не удалось рассчитать"}}
    }

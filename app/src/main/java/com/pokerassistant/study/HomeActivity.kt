@@ -32,7 +32,7 @@ class HomeActivity:Activity(){
         super.onCreate(state)
         val root=column()
         root.addView(txt("♠  Poker Assistant",28f,Palette.green,true))
-        root.addView(txt("Персональная студия покера · 1.7 RC1",15f,Palette.muted))
+        root.addView(txt("Персональная студия покера · 1.8 RC1",15f,Palette.muted))
         count=txt("",18f,Palette.white,true);root.addView(count)
         root.addView(tile("Захват экрана · диагностика","Системное разрешение, локальное распознавание, отчет после остановки"){startActivity(Intent(this,ScreenScanActivity::class.java))})
         root.addView(tile("Распознать запись сессии","Последовательный OCR кадров завершенной записи"){startActivity(Intent(this,ReplayScanActivity::class.java))})
@@ -45,13 +45,13 @@ class HomeActivity:Activity(){
         root.addView(tile("Защищенная копия","Шифрованный экспорт и восстановление архива"){startActivity(Intent(this,BackupActivity::class.java))})
         root.addView(tile("Мой профиль","Статистика по позициям, размер выборки и темы повторения"){startActivity(Intent(this,ProfileActivity::class.java))})
         root.addView(tile("Компактный просмотр","Маленькое окно с сохраненной раздачей, режим PiP"){startActivity(Intent(this,ReviewActivity::class.java))})
-        root.addView(tile("Плавающая статистика","Только итоги архивных рук; без считывания активной игры"){
+        root.addView(tile("Плавающая статистика","Слева сверху; перетащите PA. Архив и состояние захвата."){
             if(android.provider.Settings.canDrawOverlays(this))startService(Intent(this,HistoryOverlay::class.java))
             else startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+packageName)))
         })
         root.addView(tile("Отключить плавающую статистику","Закрыть системное окно"){stopService(Intent(this,HistoryOverlay::class.java))})
         root.addView(tile("Математика раздачи","Учебный расчет equity, pot odds и EV колла"){startActivity(Intent(this,MathActivity::class.java))})
-        root.addView(tile("Учебный стол · текущая рука","Автоматический пересчет equity, pot odds и EV при открытии новых карт"){startActivity(Intent(this,StudyActivity::class.java))})
+        root.addView(tile("Учебный стол · текущая рука","Верхняя панель: equity, pot odds, EV и учебный выбор действия"){startActivity(Intent(this,StudyActivity::class.java))})
         root.addView(txt("Работает с завершенными раздачами. Личные данные хранятся на устройстве.",13f,Palette.muted))
         setContentView(ScrollView(this).apply{addView(root)})
     }
