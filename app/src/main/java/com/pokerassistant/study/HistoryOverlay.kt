@@ -40,9 +40,13 @@ class HistoryOverlay:Service(){
    gravity=Gravity.TOP or Gravity.LEFT;x=prefs.getInt("x",dp(8));y=prefs.getInt("y",dp(12))
   }
   var expanded=false
+  var wasTraining=false
   fun update(){
-   if(!expanded)return
-   if(ScreenScanState.running&&ScreenScanState.training){
+   val training=ScreenScanState.running&&ScreenScanState.training
+   if(training&&!wasTraining){wasTraining=true;if(!expanded)toggle.performClick()}
+   if(!training){wasTraining=false;dismissedTraining=false}
+   if(!expanded){toggle.text=if(training)"PA •" else "PA";return}
+   if(training){
     val age=android.os.SystemClock.elapsedRealtime()-ScreenScanState.updatedAt
     info.text=if(ScreenScanState.updatedAt>0L&&age<=3500&&!ScreenScanState.pause)ScreenScanState.live else "Учебный режим\n"+(if(ScreenScanState.updatedAt==0L)ScreenScanState.live else "Нет свежих кадров")
     return
@@ -83,7 +87,7 @@ class HistoryOverlay:Service(){
    }
   }
   try{wm.addView(panel,params);view=panel;panel.post{clamp()}}catch(e:Exception){stopSelf();return START_NOT_STICKY}
-  handler.post(object:Runnable{override fun run(){if(view!==panel)return;update();handler.postDelayed(this,750)}})
+  handler.post(object:Runnable{override fun run(){if(view!==panel)return;update();handler.postDelayed(this,500)}})
   return START_NOT_STICKY
  }
  override fun onDestroy(){handler.removeCallbacksAndMessages(null);view?.let{try{wm.removeView(it)}catch(_:Exception){}};view=null;super.onDestroy()}
