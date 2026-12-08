@@ -119,10 +119,11 @@ class ScreenScanService:Service(){
           if(training&&frameEpoch==captureEpoch&&!ScreenScanState.pause&&visible&&SystemClock.elapsedRealtime()-capturedAt<=3500){
            lastFrameAt=capturedAt
            val lines=task.result.textBlocks.flatMap{it.lines}.mapNotNull{line->line.boundingBox?.let{b->LiveTable.Line(line.text,b.exactCenterX().toDouble()/bitmap.width,b.exactCenterY().toDouble()/bitmap.height)}}
-           val hand=stability.accept(LiveTable.parse(lines))
-           if(hand==null){epoch++;analysis?.cancel(true);activeHand=null;ScreenScanState.updatedAt=0L;ScreenScanState.live="Ожидание двух совпадающих кадров"}
+           val detection=LiveTable.detect(lines)
+           val hand=stability.accept(detection.hand)
+           if(hand==null){epoch++;analysis?.cancel(true);activeHand=null;ScreenScanState.updatedAt=0L;ScreenScanState.live=if(detection.hand==null)detection.reason else "Ожидание двух совпадающих кадров"}
            else if(hand!=activeHand){epoch++;analysis?.cancel(true);activeHand=hand;ScreenScanState.updatedAt=0L;ScreenScanState.live="Расчет…";val token=epoch
-            analysis=worker.submit{try{val result=LiveStudyEngine.describe(hand);handler.post{if(!ended&&token==epoch&&visible&&!ScreenScanState.pause){if(SystemClock.elapsedRealtime()-lastFrameAt<=3500){ScreenScanState.live=result;ScreenScanState.updatedAt=lastFrameAt}else{clearLive()}}}}catch(_:Exception){}}
+            analysis=worker.submit{try{val result=LiveStudyEngine.describe(hand);handler.post{if(!ended&&token==epoch&&visible&&!ScreenScanState.pause){if(SystemClock.elapsedRealtime()-lastFrameAt<=3500){ScreenScanState.live=result;ScreenScanState.updatedAt=lastFrameAt}else{clearLive()}}}}catch(_:Exception){handler.post{if(!ended&&token==epoch){clearLive();ScreenScanState.live="Ошибка расчета; повторяем"}}}}
            }else if(ScreenScanState.updatedAt>0L)ScreenScanState.updatedAt=capturedAt
           }
           if(cards!=last){

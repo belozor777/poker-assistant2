@@ -54,6 +54,30 @@ object StudyMath {
   }
   return Equity(wins,ties,losses)
  }
+ data class MultiEquity(val wins:Int,val ties:Int,val losses:Int,val share:Double){
+  val trials get()=wins+ties+losses
+ }
+ fun multiEquity(hero:List<String>,board:List<String>,opponents:Int,trials:Int=1000,seed:Int=42):MultiEquity{
+  val known=hero+board
+  require(hero.size==2&&board.size in listOf(0,3,4,5)&&known.distinct().size==known.size&&known.all{it in deck}&&opponents in 1..8&&trials in 1..10000)
+  val available=deck.filter{it !in known}
+  val rng=Random(seed)
+  var wins=0;var ties=0;var losses=0;var share=0.0
+  repeat(trials){
+   if(Thread.currentThread().isInterrupted)throw java.util.concurrent.CancellationException()
+   val draw=available.toMutableList();val missing=5-board.size;val count=missing+opponents*2
+   repeat(count){i->val j=rng.nextInt(i,draw.size);val tmp=draw[i];draw[i]=draw[j];draw[j]=tmp}
+   val full=board+draw.take(missing);val heroRank=rank(hero+full)
+   var better=false;var tied=1
+   for(i in 0 until opponents){
+    val a=missing+i*2;val v=rank(full+draw.subList(a,a+2))
+    if(v>heroRank){better=true;break}
+    if(v==heroRank)tied++
+   }
+   if(better)losses++ else if(tied==1){wins++;share+=1.0}else{ties++;share+=1.0/tied}
+  }
+  return MultiEquity(wins,ties,losses,share/trials)
+ }
  fun exactRiver(hero:List<String>,board:List<String>):Equity{
   val known=hero+board
   require(hero.size==2&&board.size==5&&known.distinct().size==7&&known.all{it in deck})

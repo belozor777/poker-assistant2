@@ -99,7 +99,7 @@ class ObserveVideoActivity:Activity(){
  private fun sample(source:Uri,pos:Int,token:Int){
   busy=true
   worker.execute{
-   var parsed:LiveTable.Hand?=null
+   var parsed=LiveTable.Detection(null,"Кадр не распознан")
    try{
     val retriever=MediaMetadataRetriever()
     val raw=try{retriever.setDataSource(this,source);retriever.getFrameAtTime(pos*1000L,MediaMetadataRetriever.OPTION_CLOSEST)}finally{retriever.release()}
@@ -110,7 +110,7 @@ class ObserveVideoActivity:Activity(){
      try{
       val result=Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap,0)))
       val lines=result.textBlocks.flatMap{it.lines}.mapNotNull{l->l.boundingBox?.let{b->LiveTable.Line(l.text,b.exactCenterX().toDouble()/bitmap.width,b.exactCenterY().toDouble()/bitmap.height)}}
-      parsed=LiveTable.parse(lines)
+      parsed=LiveTable.detect(lines)
      }finally{bitmap.recycle()}
     }
    }catch(_:Exception){}
@@ -118,8 +118,8 @@ class ObserveVideoActivity:Activity(){
    handler.post{
     if(isDestroyed||token!=epoch||!foreground||!video.isPlaying){busy=false;return@post}
     if(abs(video.currentPosition-pos)>3500){busy=false;invalidate("Кадр устарел");return@post}
-    val hand=stability.accept(candidate)
-    if(hand==null){lastHand=null;lastGood=-1;lastResult="";info.text="Ожидание двух совпадающих кадров";busy=false;return@post}
+    val hand=stability.accept(candidate.hand)
+    if(hand==null){lastHand=null;lastGood=-1;lastResult="";info.text=if(candidate.hand==null)candidate.reason else "Ожидание двух совпадающих кадров";busy=false;return@post}
     if(hand==lastHand&&lastResult.isNotEmpty()){lastGood=pos;info.text=lastResult;busy=false;return@post}
     lastGood=-1;lastResult="";info.text="Расчет…"
     worker.execute{

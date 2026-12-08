@@ -32,7 +32,7 @@ class HomeActivity:Activity(){
         super.onCreate(state)
         val root=column()
         root.addView(txt("♠  Poker Assistant",28f,Palette.green,true))
-        root.addView(txt("Персональная студия покера · 1.11 RC2",15f,Palette.muted))
+        root.addView(txt("Персональная студия покера · 1.12 RC1",15f,Palette.muted))
         count=txt("",18f,Palette.white,true);root.addView(count)
         root.addView(tile("Наблюдение и подсказки","Экран или видео: текущая рука и подсказки в процессе просмотра"){startActivity(Intent(this,ObserveActivity::class.java))})
         root.addView(tile("Распознать запись сессии","Последовательный OCR кадров завершенной записи"){startActivity(Intent(this,ReplayScanActivity::class.java))})
