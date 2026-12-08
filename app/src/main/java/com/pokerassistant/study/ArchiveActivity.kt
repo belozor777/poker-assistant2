@@ -59,6 +59,8 @@ class ArchiveActivity: Activity() {
         root.addView(label("♠ Poker Assistant · 0.2").apply { textSize=26f })
         root.addView(label("Архив завершенных раздач"))
         val cards=field("Ваши карты: As Kh");val board=field("Стол: 2c 7d Th")
+        cards.setText(intent.getStringExtra("confirmedCards") ?: "")
+        board.setText(intent.getStringExtra("confirmedBoard") ?: "")
         val position=Spinner(this).apply { adapter=ArrayAdapter(this@ArchiveActivity,android.R.layout.simple_spinner_dropdown_item,positions) }
         val result=Spinner(this).apply { adapter=ArrayAdapter(this@ArchiveActivity,android.R.layout.simple_spinner_dropdown_item,resultNames) }
         val net=field("Итог в фишках (необязательно)")

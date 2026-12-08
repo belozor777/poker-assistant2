@@ -25,7 +25,12 @@ class ScreenshotActivity:Activity(){
         output=EditText(this).apply{hint="Распознанный текст";minLines=5;setText(state?.getString("ocr") ?: "")};root.addView(output)
         candidates=txt("",14f,Palette.muted);root.addView(candidates)
         root.addView(tile("Найти обозначения карт","Только текстовые обозначения; расположение и масти нужно проверить"){candidates.text=OcrTokens.cards(output.text.toString()).joinToString("  ").ifEmpty{"Текстовые обозначения карт не найдены"}})
-        root.addView(tile("Перенести в архив","Проверьте текст, карты и результат перед сохранением"){startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)))})
+        val own=EditText(this).apply{hint="Подтвержденные свои карты: As Kh";setSingleLine(true)}
+        val board=EditText(this).apply{hint="Подтвержденный стол: 2c 7d Th";setSingleLine(true)}
+        root.addView(own);root.addView(board)
+        root.addView(tile("Перенести в архив","Разделите найденные карты на свои и общие; проверьте итог перед сохранением"){
+          startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)).putExtra("confirmedCards",own.text.toString().trim()).putExtra("confirmedBoard",board.text.toString().trim()))
+        })
         setContentView(ScrollView(this).apply{addView(root)})
     }
     override fun onSaveInstanceState(out:Bundle){out.putString("ocr",output.text.toString().take(12000));super.onSaveInstanceState(out)}
