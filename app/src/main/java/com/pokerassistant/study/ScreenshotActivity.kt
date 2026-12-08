@@ -22,6 +22,8 @@ class ScreenshotActivity:Activity(){
         root.addView(tile("Выбрать изображение","Из галереи или файлов"){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),20)})
         status=txt("Изображение не выбрано");root.addView(status)
         output=EditText(this).apply{hint="Распознанный текст";minLines=5;setText(state?.getString("ocr") ?: "")};root.addView(output)
+        val candidates=txt("",14f,Palette.muted);root.addView(candidates)
+        root.addView(tile("Найти обозначения карт","Только текстовые обозначения; расположение и масти нужно проверить"){candidates.text=OcrTokens.cards(output.text.toString()).joinToString("  ").ifEmpty{"Текстовые обозначения карт не найдены"}})
         root.addView(tile("Перенести в архив","Проверьте текст, карты и результат перед сохранением"){startActivity(Intent(this,ArchiveActivity::class.java).putExtra("recognizedText",output.text.toString().take(12000)))})
         setContentView(ScrollView(this).apply{addView(root)})
     }

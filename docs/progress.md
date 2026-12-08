@@ -1,5 +1,5 @@
 # Progress
-- v0.2 APK built and launched on phone.
-- v0.3 build failed because ML Kit requires AndroidX enabled.
-- v0.4 added in-app study panel, no external screen capture.
-- v0.5 enables AndroidX, adds five-to-seven-card best-category evaluator, archive-based category exercises and JUnit tests in CI. Not a full hand comparator or probability engine. No model training or live advice. New build/device checks pending.
+- v0.2 compiled and launched on phone. v0.3/v0.4 failed on AndroidX dependency configuration; v0.5 enabled AndroidX and added category evaluator/tests.
+- 1.0-rc1 integrates dashboard, SQLite archive, local OCR and candidate card text extraction, rule-based post-game review, practice prioritized by saved category mistakes, PiP and in-app collapsible study panel, encrypted archive backup through system file picker. Existing app ID/database retained.
+- Not implemented: continuous screen capture, external live recommendations, full visual card detection, actual language model training/integration, cloud account synchronization. Backup can be saved by user to a supported cloud provider but is not automatic sync. No guarantee of profitability.
+- Release candidate only: CI and device acceptance pending. Existing plaintext JSON export remains available. Verify backups with synthetic data and keep previous backup before updating.
